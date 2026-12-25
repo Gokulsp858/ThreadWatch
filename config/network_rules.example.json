@@ -1,0 +1,15 @@
+{
+    "monitored_remote_ports": {
+        "23": "Telnet",
+        "445": "SMB",
+        "3389": "Remote Desktop",
+        "5900": "VNC",
+        "6667": "IRC"
+    },
+    "blocked_ips": [],
+    "allowed_ips": [],
+    "ignore_loopback": true,
+    "monitor_established": true,
+    "monitor_syn_sent": true,
+    "scan_interval": 5
+}

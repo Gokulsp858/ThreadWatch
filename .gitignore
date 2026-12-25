@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Monitoring data
+logs/
+state/
+baselines/
+monitored_files/
+reports/
+
+# Network captures
+*.pcap
+*.pcapng
+*.cap
+
+# Backup files
+backups/
+*_backup.py
+*_before_*.py
+*_before_*.html
+*.bak
+
+# Local configuration
+.env
+.env.*
+config/network_rules.json
+config/privilege_rules.json
+
+# Temporary files
+*.tmp
+*.cursor
+*.lock
+monitor_integration.txt
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*~
+
+# Operating system
+.DS_Store
+Thumbs.db

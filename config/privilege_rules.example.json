@@ -1,0 +1,24 @@
+{
+    "approved_admins": [
+        "your_username"
+    ],
+    "timezone": "UTC",
+    "working_hours": {
+        "start": 8,
+        "end": 22
+    },
+    "ignored_services": [
+        "cron"
+    ],
+    "monitored_services": [
+        "sudo",
+        "su",
+        "su-l",
+        "sshd",
+        "login"
+    ],
+    "detect_unexpected_admin": true,
+    "detect_after_hours": true,
+    "detect_direct_root_login": true,
+    "detect_root_switch": true
+}

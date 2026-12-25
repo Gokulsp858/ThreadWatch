@@ -1,0 +1,624 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>ThreadWatch | Security Operations Center</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #e5e7eb;
+        }
+
+        header {
+            background: #111b2e;
+            padding: 22px 5%;
+            border-bottom: 1px solid #263449;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            margin: 0 0 7px;
+            font-size: 27px;
+        }
+
+        header p {
+            color: #9ca3af;
+            margin: 0;
+        }
+
+        .system-status {
+            color: #4ade80;
+            font-size: 14px;
+        }
+
+        main {
+            width: 90%;
+            max-width: 1300px;
+            margin: 30px auto;
+        }
+
+        h2 {
+            font-size: 21px;
+            margin-bottom: 20px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit, minmax(170px, 1fr)
+            );
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .card, .panel {
+            background: #111b2e;
+            border: 1px solid #263449;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .card {
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card p {
+            color: #9ca3af;
+            margin: 0 0 12px;
+        }
+
+        .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .high { color: #fb7185; }
+        .medium { color: #fbbf24; }
+        .low { color: #4ade80; }
+	.info { color: #38bdf8; }
+        .new { color: #60a5fa; }
+        .investigating { color: #fbbf24; }
+        .resolved { color: #4ade80; }
+
+        .panel {
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit, minmax(150px, 1fr)
+            );
+            gap: 15px;
+        }
+
+        .status-item {
+            background: #0b1120;
+            border: 1px solid #263449;
+            padding: 17px;
+            border-radius: 9px;
+        }
+
+        .status-item p {
+            color: #9ca3af;
+            margin: 0 0 10px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        select, button {
+            padding: 9px 12px;
+            border-radius: 6px;
+            border: 1px solid #374151;
+            background: #0b1120;
+            color: #e5e7eb;
+        }
+
+        button {
+            background: #2563eb;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #263449;
+        }
+
+        th {
+            color: #9ca3af;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #172338;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge.high {
+            background: #451a2b;
+            color: #fb7185;
+        }
+
+        .badge.medium {
+            background: #422006;
+            color: #fbbf24;
+        }
+
+        .badge.low {
+            background: #123524;
+            color: #4ade80;
+        }
+	.badge.info {
+    background: #082f49;
+    color: #38bdf8;
+}
+
+        .empty {
+            text-align: center;
+            color: #9ca3af;
+            padding: 25px;
+        }
+
+        footer {
+            text-align: center;
+            color: #9ca3af;
+            padding: 25px;
+            border-top: 1px solid #263449;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                width: 94%;
+            }
+
+            header {
+                padding: 20px 4%;
+            }
+        }
+    
+.mitre-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(160px, 1fr)
+    );
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.mitre-card {
+    background: #0b1120;
+    border: 1px solid #263449;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.mitre-card p {
+    color: #9ca3af;
+    margin: 0 0 12px;
+}
+
+.mitre-value {
+    font-size: 30px;
+    font-weight: bold;
+    color: #22d3ee;
+}
+
+.mitre-link {
+    color: #67e8f9;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.mitre-link:hover {
+    text-decoration: underline;
+}
+
+.mitre-description {
+    color: #a8b7cc;
+    font-size: 12px;
+    margin-top: 6px;
+    line-height: 1.5;
+}
+
+.mitre-progress {
+    width: 100%;
+    height: 12px;
+    accent-color: #22d3ee;
+}
+
+.mitre-heading {
+    color: #67e8f9;
+}
+
+.mitre-note {
+    color: #9ca3af;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+#alertTable td {
+    overflow-wrap: anywhere;
+}
+
+table {
+    min-width: 1150px;
+}
+
+#ipSearch {
+    background: #0b1120;
+    color: #e5e7eb;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>🛡 ThreadWatch</h1>
+        <p>Security Monitoring & Threat Detection</p>
+    </div>
+
+    <div class="system-status">
+        ● SOC Dashboard Active
+    </div>
+</header>
+
+<main>
+
+    <!-- SECURITY OVERVIEW -->
+
+    <h2>Security Overview</h2>
+
+    <section class="cards">
+
+        <div class="card">
+            <p>Total Alerts</p>
+            <div class="number" id="count-total">{{ counts.total }}</div>
+        </div>
+
+        <div class="card">
+            <p>High Severity</p>
+            <div class="number high" id="count-high">{{ counts.high }}</div>
+        </div>
+
+        <div class="card">
+            <p>Medium Severity</p>
+            <div class="number medium" id="count-medium">{{ counts.medium }}</div>
+        </div>
+
+        <div class="card">
+            <p>Low Severity</p>
+            <div class="number low" id="count-low">{{ counts.low }}</div>
+        </div>
+
+        <div class="card">
+    <p>Informational</p>
+    <div class="number info" id="count-info">{{ counts.info }}</div>
+</div>
+    </section>
+
+
+    <!-- INCIDENT STATUS OVERVIEW -->
+
+    <section class="panel">
+
+        <h2>Incident Status Overview</h2>
+
+        <div class="status-grid">
+
+            <div class="status-item">
+                <p>New</p>
+                <div class="number new" id="count-new">
+                    {{ counts.new }}
+                </div>
+            </div>
+
+            <div class="status-item">
+                <p>Investigating</p>
+                <div class="number investigating" id="count-investigating">
+                    {{ counts.investigating }}
+                </div>
+            </div>
+
+            <div class="status-item">
+                <p>Resolved</p>
+                <div class="number resolved" id="count-resolved">
+                    {{ counts.resolved }}
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    
+<section class="panel" id="mitreOverview">
+
+    <h2 class="mitre-heading">
+        MITRE ATT&CK Overview
+    </h2>
+
+    <div class="mitre-grid">
+
+        <div class="mitre-card">
+            <p>Mapped Alerts</p>
+            <div class="mitre-value" id="mitreMapped">
+                {{ mitre_stats.mapped }}
+            </div>
+        </div>
+
+        <div class="mitre-card">
+            <p>Unique Techniques</p>
+            <div class="mitre-value" id="mitreTechniques">
+                {{ mitre_stats.unique_techniques }}
+            </div>
+        </div>
+
+        <div class="mitre-card">
+            <p>Unique Tactics</p>
+            <div class="mitre-value" id="mitreTactics">
+                {{ mitre_stats.unique_tactics }}
+            </div>
+        </div>
+
+        <div class="mitre-card">
+            <p>Unmapped Alerts</p>
+            <div class="mitre-value" id="mitreUnmapped">
+                {{ mitre_stats.unmapped }}
+            </div>
+        </div>
+
+    </div>
+
+    <p>
+        Alert Mapping Coverage:
+        <strong id="mitreCoverage">
+            {{ mitre_stats.coverage }}%
+        </strong>
+    </p>
+
+    <progress
+        id="mitreProgress"
+        class="mitre-progress"
+        max="100"
+        value="{{ mitre_stats.coverage }}">
+    </progress>
+
+    <p class="mitre-note">
+        Candidate mappings support investigation
+        and do not independently confirm malicious activity.
+    </p>
+
+</section>
+
+<!-- SECURITY ALERTS TABLE -->
+
+    <section class="panel">
+
+        <h2>Recent Security Alerts</h2>
+<div class="search-container">
+    <input
+        type="text"
+        id="ipSearch"
+        placeholder="Search source, event, MITRE ID or tactic..."
+        oninput="searchAlerts()"
+    >
+</div>
+
+        <div class="filters">
+
+            <select id="severityFilter">
+    <option value="all">All Severities</option>
+    <option value="HIGH">High Severity</option>
+    <option value="MEDIUM">Medium Severity</option>
+    <option value="LOW">Low Severity</option>
+    <option value="INFO">Informational</option>
+</select>
+            
+    <select id="mitreFilter">
+        <option value="all">All MITRE Mappings</option>
+        <option value="mapped">Mapped</option>
+        <option value="unmapped">Unmapped</option>
+    </select>
+
+    <select id="statusFilter">
+    
+                <option value="all">All Statuses</option>
+                <option value="New">New</option>
+                <option value="Investigating">Investigating</option>
+                <option value="Resolved">Resolved</option>
+            </select>
+
+        </div>
+
+        <table>
+
+            <thead>
+    <tr>
+        <th>First Seen</th>
+        <th>Last Seen</th>
+        <th>Event</th>
+        <th>Source</th>
+        <th>Count</th>
+        <th>Severity</th>
+        <th>MITRE ATT&CK</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+</thead>
+            <tbody id="alertTable">
+
+                {% for alert in alerts %}
+
+                <tr
+                    data-alert-id="{{ alert.id }}"
+                    data-severity="{{ alert.severity }}"
+                    data-status="{{ alert.status }}"
+                >
+
+                    <td>{{ alert.first_seen }}</td>
+
+<td>{{ alert.last_seen }}</td>
+
+<td>{{ alert.event }}</td>
+
+<td>{{ alert.source }}</td>
+
+<td>{{ alert.count }}</td>
+
+                    <td>
+                        <span class="badge {{ alert.severity | lower }}">
+                            {{ alert.severity }}
+                        </span>
+                    </td>
+
+                    
+<td>
+    {% if alert.mitre_id %}
+
+    <a class="mitre-link"
+       href="{{ alert.mitre_url }}"
+       target="_blank"
+       rel="noopener noreferrer"
+       title="{{ alert.mitre_technique }}">
+        {{ alert.mitre_id }}
+    </a>
+
+    <div class="mitre-description">
+        {{ alert.mitre_technique }}
+    </div>
+
+    <div class="mitre-description">
+        {{ alert.mitre_tactic }}
+    </div>
+
+    {% else %}
+        —
+    {% endif %}
+</td>
+
+<td>{{ alert.status }}</td>
+
+                    <td>
+
+                        <form
+                            action="/alert/{{ alert.id }}/status"
+                            method="POST"
+                        >
+
+                            <select name="status">
+
+                                <option value="New"
+                                    {% if alert.status == "New" %}selected{% endif %}>
+                                    New
+                                </option>
+
+                                <option value="Investigating"
+                                    {% if alert.status == "Investigating" %}selected{% endif %}>
+                                    Investigating
+                                </option>
+
+                                <option value="Resolved"
+                                    {% if alert.status == "Resolved" %}selected{% endif %}>
+                                    Resolved
+                                </option>
+
+                            </select>
+
+                            <button type="submit">
+                                Update
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="9" class="empty">
+                        No security alerts found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</main>
+
+<footer>
+    ThreadWatch Project | Security Operations Center | Local Security Lab
+</footer>
+
+
+<!-- ALERT FILTER SCRIPT -->
+
+
+
+
+<script src="/static/js/dashboard.js?v=10"></script>
+</body>
+</html>
